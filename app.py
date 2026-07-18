@@ -185,30 +185,41 @@ m = gdf.explore(
     name="Zonasi Prediksi Klasifikasi Model"
 )
 
-# FIX WARNING SHAPELY: Mengganti row.geometry.type menjadi row.geometry.geom_type
+# PROSES ITERASI LAYER TITIK PASAR DENGAN MENGAKTIFKAN HOVER TOOLTIP NAMA
 if gdf_pasar is not None:
     fg_pasar = folium.FeatureGroup(name="Layer Titik: Pasar Modern & Tradisional")
     for idx, row in gdf_pasar.iterrows():
         if row.geometry and row.geometry.geom_type == 'Point':
-            nama_pasar = row.get('nama', 'Pasar/Mall') if 'nama' in row else 'Pasar/Mall'
+            # Pencarian nama kolom string di attribute table (mengakomodasi variasi huruf kapital)
+            nama_pasar = "Pasar / Mall"
+            for col in ['nama', 'NAMA', 'name', 'NAME', 'Nama']:
+                if col in gdf_pasar.columns:
+                    nama_pasar = str(row[col])
+                    break
+                    
             folium.Marker(
                 location=[row.geometry.y, row.geometry.x],
-                popup=nama_pasar,
-                tooltip=nama_pasar,
+                popup=folium.Popup(nama_pasar, parse_html=True),
+                tooltip=folium.Tooltip(nama_pasar, sticky=True), # Sticky=True membuat tulisan menempel di kursor saat di-hover
                 icon=folium.Icon(color='blue', icon='shopping-cart', prefix='fa')
             ).add_to(fg_pasar)
     fg_pasar.add_to(m)
 
-# FIX WARNING SHAPELY: Mengganti row.geometry.type menjadi row.geometry.geom_type
+# PROSES ITERASI LAYER TITIK KAMPUS DENGAN MENGAKTIFKAN HOVER TOOLTIP NAMA
 if gdf_kampus is not None:
     fg_kampus = folium.FeatureGroup(name="Layer Titik: Kampus")
     for idx, row in gdf_kampus.iterrows():
         if row.geometry and row.geometry.geom_type == 'Point':
-            nama_kampus = row.get('nama', 'Fasilitas Pendidikan') if 'nama' in row else 'Fasilitas Pendidikan'
+            nama_kampus = "Fasilitas Pendidikan / Kantor"
+            for col in ['nama', 'NAMA', 'name', 'NAME', 'Nama']:
+                if col in gdf_kampus.columns:
+                    nama_kampus = str(row[col])
+                    break
+                    
             folium.Marker(
                 location=[row.geometry.y, row.geometry.x],
-                popup=nama_kampus,
-                tooltip=nama_kampus,
+                popup=folium.Popup(nama_kampus, parse_html=True),
+                tooltip=folium.Tooltip(nama_kampus, sticky=True), # Menampilkan nama instansi saat kursor melintas (hover)
                 icon=folium.Icon(color='orange', icon='graduation-cap', prefix='fa')
             ).add_to(fg_kampus)
     fg_kampus.add_to(m)
