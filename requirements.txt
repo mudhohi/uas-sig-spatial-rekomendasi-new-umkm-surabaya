@@ -6,7 +6,7 @@ folium
 streamlit-folium
 matplotlib
 seaborn
-scikit-learn==1.6.1
+scikit-learn==1.10.0
 joblib
 pyogrio
 mapclassify
